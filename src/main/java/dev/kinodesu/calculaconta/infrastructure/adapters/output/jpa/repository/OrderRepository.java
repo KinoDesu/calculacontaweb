@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,17 +13,17 @@ import java.util.UUID;
 @Repository
 public interface OrderRepository extends JpaRepository<OrderData, UUID> {
 
+    // Ordem fixa: sem ORDER BY o banco pode reordenar a lista a cada consulta (o app faz polling).
+    // O segundo JOIN FETCH traz o cliente junto e evita uma consulta extra por cliente.
     @Query("""
                 SELECT o
                 FROM order o
-                JOIN FETCH o.clientOrderDataList
+                JOIN FETCH o.clientOrderDataList oc
+                JOIN FETCH oc.clientData
                 WHERE o.tableData.tableId = :tableId
+                ORDER BY o.createdDate, o.orderId
             """)
     List<OrderData> findAllByTableId(UUID tableId);
-
-    @Modifying
-    @Query("DELETE FROM order o WHERE o.createdDate <= :expirationDate")
-    void clearOldData(LocalDateTime expirationDate);
 
     @Modifying
     @Query("DELETE FROM order o WHERE o.tableData.tableId = :tableId")
@@ -33,7 +32,8 @@ public interface OrderRepository extends JpaRepository<OrderData, UUID> {
     @Query("""
                 SELECT DISTINCT o
                 FROM order o
-                LEFT JOIN FETCH o.clientOrderDataList
+                LEFT JOIN FETCH o.clientOrderDataList oc
+                LEFT JOIN FETCH oc.clientData
                 WHERE o.orderId = :orderId
             """)
     Optional<OrderData> findByIdWithClients(UUID orderId);

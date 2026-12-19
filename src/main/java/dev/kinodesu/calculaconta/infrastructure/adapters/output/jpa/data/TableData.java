@@ -35,7 +35,7 @@ public class TableData extends AuditBaseData {
     @Column(name = "table_name", nullable = false)
     private String name;
 
-    @Column(name = "table_code", nullable = false)
+    @Column(name = "table_code", nullable = false, unique = true)
     private String code;
 
     @Column(name = "table_qrcode", unique = true, nullable = false, columnDefinition = "LONGBLOB")

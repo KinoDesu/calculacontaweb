@@ -2,12 +2,11 @@ package dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository;
 
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.data.TableData;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,10 +20,11 @@ public interface TableRepository extends JpaRepository<TableData, UUID> {
             """)
     Optional<TableData> findByCode(String tableCode);
 
-    @Modifying
-    @Transactional
-    @Query("DELETE FROM table t WHERE t.createdDate <= :expirationDate")
-    void clearOldData(LocalDateTime expirationDate);
+    @Query("SELECT COUNT(t) FROM table t WHERE t.code = :tableCode")
+    long countByCode(String tableCode);
+
+    @Query("SELECT t.tableId FROM table t WHERE t.createdDate <= :expirationDate")
+    List<UUID> findIdsCreatedBefore(LocalDateTime expirationDate);
 
     @Query("SELECT t.qrCode FROM table t WHERE t.tableId = :tableId")
     byte[] findQrCodeByTableId(UUID tableId);

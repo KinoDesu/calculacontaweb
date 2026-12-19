@@ -29,7 +29,7 @@ public class TableInputPort implements TableUseCase {
 
     @Override
     public TableResponseDTO createOrUpdateTable(TableRequestDTO tableRequestDTO) {
-        tableService.validateTableClientQuantity(tableRequestDTO.getClientQuantity());
+        tableService.validateTable(tableRequestDTO);
 
         return tableMapper.toResponse(
                 tableOutputPort.createOrUpdateTable(tableMapper.toEntity(tableRequestDTO), tableRequestDTO.getRedirectUrl())
@@ -48,7 +48,7 @@ public class TableInputPort implements TableUseCase {
 
     @Override
     public TableResponseDTO getTableByCode(String tableCode) {
-        tableService.validadeTableCode(tableCode);
-        return tableMapper.toResponse(tableOutputPort.getTableByCode(tableCode));
+        tableService.validateTableCode(tableCode);
+        return tableMapper.toResponse(tableOutputPort.getTableByCode(tableCode.trim()));
     }
 }

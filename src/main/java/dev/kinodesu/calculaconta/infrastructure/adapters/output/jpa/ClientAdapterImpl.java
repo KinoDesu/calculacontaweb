@@ -1,10 +1,13 @@
 package dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa;
 
 import dev.kinodesu.calculaconta.application.ports.output.ClientOutputPort;
+import dev.kinodesu.calculaconta.domain.exception.InvalidValueException;
 import dev.kinodesu.calculaconta.domain.model.Client;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.data.ClientData;
+import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.data.TableData;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.mapper.ClientDataMapper;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.ClientRepository;
+import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.TableRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,7 @@ import java.util.UUID;
 public class ClientAdapterImpl implements ClientOutputPort {
 
     private final ClientRepository clientRepository;
+    private final TableRepository tableRepository;
     private final ClientDataMapper clientDataMapper;
 
     @Override
@@ -30,12 +34,28 @@ public class ClientAdapterImpl implements ClientOutputPort {
 
     @Override
     public Client createOrUpdateTableClient(Client client) {
+        TableData table = tableRepository.findById(client.getTableId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format("Mesa %s não encontrada", client.getTableId())));
+
         if (client.getClientId() != null) {
-            ClientData existingClient = clientRepository.findById(client.getClientId()).orElseThrow();
+            // O cliente precisa existir e ser desta mesa.
+            ClientData existingClient = clientRepository.findById(client.getClientId())
+                    .filter(existing -> existing.getTableData() != null
+                            && client.getTableId().equals(existing.getTableData().getTableId()))
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            String.format("Cliente %s não encontrado", client.getClientId())));
+
             clientDataMapper.updateData(client, existingClient);
 
             return clientDataMapper.toEntity(clientRepository.save(existingClient));
         }
+
+        if (clientRepository.countByTableId(client.getTableId()) >= table.getClientQuantity()) {
+            throw new InvalidValueException(
+                    String.format("A mesa já atingiu o limite de %d clientes", table.getClientQuantity()));
+        }
+
         ClientData clientData = clientDataMapper.toData(client);
         clientData.setClientId(UUID.randomUUID());
         return clientDataMapper.toEntity(clientRepository.save(clientData));
