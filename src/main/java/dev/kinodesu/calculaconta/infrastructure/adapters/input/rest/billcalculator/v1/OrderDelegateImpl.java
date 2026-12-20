@@ -4,6 +4,7 @@ import dev.kinodesu.calculaconta.api.OrderApiDelegate;
 import dev.kinodesu.calculaconta.application.usecases.OrderUseCase;
 import dev.kinodesu.calculaconta.domain.entity.OrderResponseDTO;
 import lombok.extern.slf4j.Slf4j;
+import dev.kinodesu.calculaconta.infrastructure.config.AsyncConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class OrderDelegateImpl implements OrderApiDelegate {
     private final OrderUseCase orderUseCase;
     private final Executor executor;
 
-    public OrderDelegateImpl(OrderUseCase orderUseCase, @Qualifier("applicationTaskExecutor") Executor executor) {
+    public OrderDelegateImpl(OrderUseCase orderUseCase, @Qualifier(AsyncConfig.API_EXECUTOR) Executor executor) {
         this.orderUseCase = orderUseCase;
         this.executor = executor;
     }

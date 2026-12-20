@@ -12,6 +12,7 @@ import dev.kinodesu.calculaconta.domain.entity.TableQrCodeResponseDTO;
 import dev.kinodesu.calculaconta.domain.entity.TableRequestDTO;
 import dev.kinodesu.calculaconta.domain.entity.TableResponseDTO;
 import lombok.extern.slf4j.Slf4j;
+import dev.kinodesu.calculaconta.infrastructure.config.AsyncConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -36,7 +37,7 @@ public class TableDelegateImpl implements TableApiDelegate {
             TableUseCase tableUseCase,
             ClientUseCase clientUseCase,
             OrderUseCase orderUseCase,
-            @Qualifier("applicationTaskExecutor") Executor executor
+            @Qualifier(AsyncConfig.API_EXECUTOR) Executor executor
     ) {
         this.tableUseCase = tableUseCase;
         this.clientUseCase = clientUseCase;

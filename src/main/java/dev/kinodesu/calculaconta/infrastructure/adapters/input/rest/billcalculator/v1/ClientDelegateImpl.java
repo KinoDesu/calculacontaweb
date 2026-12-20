@@ -4,6 +4,7 @@ import dev.kinodesu.calculaconta.api.ClientApiDelegate;
 import dev.kinodesu.calculaconta.application.usecases.ClientUseCase;
 import dev.kinodesu.calculaconta.domain.entity.ClientResponseDTO;
 import lombok.extern.slf4j.Slf4j;
+import dev.kinodesu.calculaconta.infrastructure.config.AsyncConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ public class ClientDelegateImpl implements ClientApiDelegate {
     private final ClientUseCase clientUseCase;
     private final Executor executor;
 
-    public ClientDelegateImpl(ClientUseCase clientUseCase, @Qualifier("applicationTaskExecutor") Executor executor) {
+    public ClientDelegateImpl(ClientUseCase clientUseCase, @Qualifier(AsyncConfig.API_EXECUTOR) Executor executor) {
         this.clientUseCase = clientUseCase;
         this.executor = executor;
     }
