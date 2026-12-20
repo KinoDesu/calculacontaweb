@@ -568,6 +568,37 @@ paths:
           $ref: "#/components/responses/GatewayTimeout"
 
 
+  /client/{clientId}/push-token:
+    put:
+      tags:
+        - client
+      operationId: updateClientPushToken
+      description: Registers (or replaces) the push notification token of a client's device.
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushTokenRequestDTO"
+
+      responses:
+        "204":
+          description: Push token successfully registered.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+
+
 components:
 
   parameters:
@@ -896,6 +927,20 @@ components:
           description: Name of the client.
           examples:
             - "Leonardo"
+
+
+    PushTokenRequestDTO:
+      type: object
+      description: Push notification token of the client's device.
+      required:
+        - pushToken
+      properties:
+        pushToken:
+          type: string
+          maxLength: 200
+          description: Expo push token of the device.
+          examples:
+            - "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"
 
 
     TableResponseDTO:

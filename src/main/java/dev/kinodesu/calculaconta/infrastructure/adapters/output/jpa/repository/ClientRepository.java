@@ -18,6 +18,9 @@ public interface ClientRepository extends JpaRepository<ClientData, UUID> {
     @Query("SELECT COUNT(c) FROM client c WHERE c.tableData.tableId = :tableId")
     long countByTableId(UUID tableId);
 
+    @Query("SELECT c.tableData.tableId FROM client c WHERE c.clientId = :clientId")
+    UUID findTableIdByClientId(UUID clientId);
+
     @Modifying
     @Query("DELETE FROM client c WHERE c.tableData.tableId = :tableId")
     void deleteAllByTableId(UUID tableId);
