@@ -15,16 +15,23 @@ import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.T
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
+import java.security.SecureRandom;
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 public class TableAdapterImpl implements TableOutputPort {
+
+    // Sem 0/O, 1/I/L: o código é digitado à mão a partir do QR/tela de convite.
+    private static final String CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    private static final int CODE_LENGTH = 5;
+    private static final int CODE_MAX_ATTEMPTS = 20;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final OrderRepository orderRepository;
     private final TableRepository tableRepository;
@@ -41,19 +48,21 @@ public class TableAdapterImpl implements TableOutputPort {
     @Override
     public Table createOrUpdateTable(Table table, URI redirectUrl) {
         if (table.getTableId() != null) {
-            TableData existingTable = tableRepository.findById(table.getTableId()).orElseThrow();
+            TableData existingTable = tableRepository.findById(table.getTableId())
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            String.format("Mesa %s não encontrada", table.getTableId())));
             tableDataMapper.updateDate(table, existingTable);
 
             return tableDataMapper.toEntity(tableRepository.save(existingTable));
         }
 
-        String tableCode = RandomStringUtils.randomAlphanumeric(5);
+        String tableCode = generateUniqueTableCode();
 
         Table newTable = Table.builder()
                 .tableId(UUID.randomUUID())
                 .name(table.getName())
                 .clientQuantity(table.getClientQuantity())
-                .qrCode(generateQrCode(String.format("%s/table/%s", redirectUrl, tableCode)))
+                .qrCode(generateQrCode(String.format("%s/table/%s", stripTrailingSlashes(redirectUrl.toString()), tableCode)))
                 .code(tableCode)
                 .build();
 
@@ -68,11 +77,44 @@ public class TableAdapterImpl implements TableOutputPort {
 
     @Override
     public Table getTableByCode(String tableCode) {
-        Table table = tableDataMapper.toEntity(tableRepository.findByCode(tableCode).orElseThrow(() -> new EntityNotFoundException(String.format("Mesa %s não encontrada", tableCode))));
-        if (!table.getCode().equals(tableCode)) {
-            throw new EntityNotFoundException(String.format("Mesa %s não encontrada", tableCode));
+        // Código exato primeiro; se não achar, tenta em maiúsculas (os códigos novos são todos maiúsculos).
+        TableData tableData = findByExactCode(tableCode)
+                .or(() -> findByExactCode(tableCode.toUpperCase()))
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Mesa %s não encontrada", tableCode)));
+
+        return tableDataMapper.toEntity(tableData);
+    }
+
+    private Optional<TableData> findByExactCode(String tableCode) {
+        // A comparação exata evita falso positivo em bancos com collation que ignora maiúsculas.
+        return tableRepository.findByCode(tableCode)
+                .filter(table -> tableCode.equals(table.getCode()));
+    }
+
+    private String generateUniqueTableCode() {
+        for (int attempt = 0; attempt < CODE_MAX_ATTEMPTS; attempt++) {
+            StringBuilder code = new StringBuilder(CODE_LENGTH);
+
+            for (int i = 0; i < CODE_LENGTH; i++) {
+                code.append(CODE_ALPHABET.charAt(RANDOM.nextInt(CODE_ALPHABET.length())));
+            }
+
+            if (tableRepository.countByCode(code.toString()) == 0) {
+                return code.toString();
+            }
         }
-        return table;
+
+        throw new IllegalStateException("Não foi possível gerar um código de mesa único");
+    }
+
+    private static String stripTrailingSlashes(String url) {
+        int end = url.length();
+
+        while (end > 0 && url.charAt(end - 1) == '/') {
+            end--;
+        }
+
+        return url.substring(0, end);
     }
 
     private byte[] generateQrCode(String redirectUrl) {

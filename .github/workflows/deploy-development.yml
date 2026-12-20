@@ -120,15 +120,19 @@ jobs:
 
               echo \"Waiting for backend readiness...\"
 
-              timeout 600s bash -c \"
+              if timeout 600s bash -c \"
                 until curl --silent --fail \
                   http://localhost:\${PORT}\${CONTEXT_PATH}/actuator/health/readiness \
                   > /dev/null; do
                   sleep 1
                 done
-              \"
-
-              echo \"Backend is ready!\"
+              \"; then
+                echo \"Backend is ready!\"
+              else
+                echo \"Backend did NOT become ready in 600s. Last service logs:\"
+                journalctl -u calculaconta-backend -n 120 --no-pager 2>&1 || sudo -n journalctl -u calculaconta-backend -n 120 --no-pager 2>&1 || true
+                exit 1
+              fi
             '"
 
       - name: Verify health

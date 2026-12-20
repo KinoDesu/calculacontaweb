@@ -11,3 +11,17 @@ environment:
     value: "/bill-calculator"
   - name: CORS_ALLOWED_ORIGINS
     value: "*"
+  - name: HEALTH_SHOW_DETAILS
+    value: "ALWAYS"
+  - name: ASYNC_POOL_CORE_SIZE
+    value: "8"
+  - name: ASYNC_POOL_MAX_SIZE
+    value: "16"
+  - name: ASYNC_POOL_QUEUE_CAPACITY
+    value: "200"
+  - name: CLEANUP_ENABLED
+    value: "true"
+  - name: CLEANUP_RETENTION_HOURS
+    value: "72"
+  - name: CLEANUP_CRON
+    value: "0 0 4 * * *"
