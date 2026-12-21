@@ -1,0 +1,54 @@
+package dev.kinodesu.rachamesa.application.ports.input;
+
+import dev.kinodesu.rachamesa.application.ports.input.mapper.TableMapper;
+import dev.kinodesu.rachamesa.application.ports.input.mapper.TableQrCodeMapper;
+import dev.kinodesu.rachamesa.application.ports.output.TableOutputPort;
+import dev.kinodesu.rachamesa.application.usecases.TableUseCase;
+import dev.kinodesu.rachamesa.domain.entity.TableQrCodeResponseDTO;
+import dev.kinodesu.rachamesa.domain.entity.TableRequestDTO;
+import dev.kinodesu.rachamesa.domain.entity.TableResponseDTO;
+import dev.kinodesu.rachamesa.domain.service.TableService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.UUID;
+
+@Component
+@RequiredArgsConstructor
+public class TableInputPort implements TableUseCase {
+
+    private final TableOutputPort tableOutputPort;
+    private final TableMapper tableMapper;
+    private final TableQrCodeMapper tableQrCodeMapper;
+    private final TableService tableService;
+
+    @Override
+    public void clearTableOrders(UUID tableId) {
+        tableOutputPort.deleteAllOrdersByTableId(tableId);
+    }
+
+    @Override
+    public TableResponseDTO createOrUpdateTable(TableRequestDTO tableRequestDTO) {
+        tableService.validateTable(tableRequestDTO);
+
+        return tableMapper.toResponse(
+                tableOutputPort.createOrUpdateTable(tableMapper.toEntity(tableRequestDTO), tableRequestDTO.getRedirectUrl())
+        );
+    }
+
+    @Override
+    public TableResponseDTO getTableById(UUID tableId) {
+        return tableMapper.toResponse(tableOutputPort.getTableById(tableId));
+    }
+
+    @Override
+    public TableQrCodeResponseDTO getTableQrCode(UUID tableId) {
+        return tableQrCodeMapper.toResponse(tableOutputPort.getTableById(tableId));
+    }
+
+    @Override
+    public TableResponseDTO getTableByCode(String tableCode) {
+        tableService.validateTableCode(tableCode);
+        return tableMapper.toResponse(tableOutputPort.getTableByCode(tableCode.trim()));
+    }
+}
