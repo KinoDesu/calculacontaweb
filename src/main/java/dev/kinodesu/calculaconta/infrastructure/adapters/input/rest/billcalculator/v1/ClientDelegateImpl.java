@@ -3,6 +3,7 @@ package dev.kinodesu.calculaconta.infrastructure.adapters.input.rest.billcalcula
 import dev.kinodesu.calculaconta.api.ClientApiDelegate;
 import dev.kinodesu.calculaconta.application.usecases.ClientUseCase;
 import dev.kinodesu.calculaconta.domain.entity.ClientResponseDTO;
+import dev.kinodesu.calculaconta.domain.entity.PushTokenRequestDTO;
 import lombok.extern.slf4j.Slf4j;
 import dev.kinodesu.calculaconta.infrastructure.config.AsyncConfig;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -28,5 +29,13 @@ public class ClientDelegateImpl implements ClientApiDelegate {
     @Override
     public CompletableFuture<ResponseEntity<ClientResponseDTO>> getClientById(UUID clientId) {
         return CompletableFuture.supplyAsync(() -> ResponseEntity.ok(clientUseCase.getClientById(clientId)), executor);
+    }
+
+    @Override
+    public CompletableFuture<ResponseEntity<Void>> updateClientPushToken(UUID clientId, PushTokenRequestDTO pushTokenRequestDTO) {
+        return CompletableFuture.supplyAsync(() -> {
+            clientUseCase.updatePushToken(clientId, pushTokenRequestDTO.getPushToken());
+            return ResponseEntity.noContent().build();
+        }, executor);
     }
 }

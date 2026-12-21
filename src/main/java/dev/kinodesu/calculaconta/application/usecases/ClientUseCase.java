@@ -12,4 +12,6 @@ public interface ClientUseCase {
     ClientResponseDTO createOrUpdateTableClient(UUID tableId, ClientRequestDTO clientRequestDTO);
 
     List<ClientResponseDTO> getAllClientsByTableId(UUID tableId);
+
+    void updatePushToken(UUID clientId, String pushToken);
 }

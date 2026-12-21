@@ -2,6 +2,7 @@ package dev.kinodesu.calculaconta.application.ports.input;
 
 import dev.kinodesu.calculaconta.application.ports.input.mapper.OrderMapper;
 import dev.kinodesu.calculaconta.application.ports.output.OrderOutputPort;
+import dev.kinodesu.calculaconta.application.ports.output.PushNotificationOutputPort;
 import dev.kinodesu.calculaconta.application.usecases.OrderUseCase;
 import dev.kinodesu.calculaconta.domain.entity.OrderRequestDTO;
 import dev.kinodesu.calculaconta.domain.entity.OrderResponseDTO;
@@ -23,6 +24,7 @@ public class OrderInputPort implements OrderUseCase {
     private final OrderOutputPort orderOutputPort;
     private final OrderMapper orderMapper;
     private final OrderService orderService;
+    private final PushNotificationOutputPort pushNotificationOutputPort;
 
     @Override
     public void deleteOrder(UUID orderId) {
@@ -63,7 +65,23 @@ public class OrderInputPort implements OrderUseCase {
         }
         newOrder.setClientOrderList(clientOrders);
 
-        return orderMapper.toResponse(orderOutputPort.createOrUpdateTableOrder(newOrder));
+        boolean isNewOrder = orderRequestDTO.getOrderId() == null;
+
+        Order saved = orderOutputPort.createOrUpdateTableOrder(newOrder);
+
+        // Só pedidos novos avisam a mesa; editar um pedido não gera notificação.
+        if (isNewOrder) {
+            // Usa os dados calculados aqui: não depende do que o adaptador devolve.
+            Order toNotify = Order.builder()
+                    .orderId(saved.getOrderId())
+                    .name(newOrder.getName())
+                    .totalPrice(totalAmount)
+                    .clientOrderList(clientOrders)
+                    .build();
+            pushNotificationOutputPort.notifyNewOrder(tableId, toNotify);
+        }
+
+        return orderMapper.toResponse(saved);
     }
 
     @Override

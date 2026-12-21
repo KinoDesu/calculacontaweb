@@ -3,6 +3,7 @@ package dev.kinodesu.calculaconta.infrastructure.jobs;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.ClientOrderRepository;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.ClientRepository;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.OrderRepository;
+import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.PushTokenRepository;
 import dev.kinodesu.calculaconta.infrastructure.adapters.output.jpa.repository.TableRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,7 @@ public class ExpiredTableCleanupJob {
     private final OrderRepository orderRepository;
     private final ClientOrderRepository clientOrderRepository;
     private final ClientRepository clientRepository;
+    private final PushTokenRepository pushTokenRepository;
     private final TransactionTemplate transactionTemplate;
 
     @Value("${app.cleanup.retention-hours:72}")
@@ -50,6 +52,7 @@ public class ExpiredTableCleanupJob {
                 transactionTemplate.executeWithoutResult(status -> {
                     clientOrderRepository.deleteAllByTableId(tableId);
                     orderRepository.deleteAllByTableId(tableId);
+                    pushTokenRepository.deleteAllByTableId(tableId);
                     clientRepository.deleteAllByTableId(tableId);
                     tableRepository.deleteById(tableId);
                 });
