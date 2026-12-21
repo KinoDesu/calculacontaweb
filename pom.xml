@@ -9,9 +9,9 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>dev.kinodesu</groupId>
-    <artifactId>calculaconta</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
-    <name>calculaconta</name>
+    <artifactId>rachamesa-api</artifactId>
+    <version>1.0.0</version>
+    <name>rachamesa-api</name>
     <description>Demo project for Spring Boot</description>
     <url/>
     <licenses>
@@ -42,11 +42,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
         <dependency>
@@ -189,8 +184,8 @@
                             <generatorName>spring</generatorName>
                             <supportingFilesToGenerate>ApiUtil.java</supportingFilesToGenerate>
                             <skipValidateSpec>true</skipValidateSpec>
-                            <apiPackage>dev.kinodesu.calculaconta.api</apiPackage>
-                            <modelPackage>dev.kinodesu.calculaconta.domain.entity</modelPackage>
+                            <apiPackage>dev.kinodesu.rachamesa.api</apiPackage>
+                            <modelPackage>dev.kinodesu.rachamesa.domain.entity</modelPackage>
                             <inputSpec>${project.basedir}/src/main/resources/config/v1/openapi.yaml</inputSpec>
                             <templateDirectory>${project.basedir}/src/main/resources/config/v1/templates</templateDirectory>
                             <configOptions>

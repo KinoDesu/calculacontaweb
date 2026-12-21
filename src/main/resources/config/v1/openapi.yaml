@@ -37,7 +37,7 @@ paths:
                 value:
                   tableName: "Table 01"
                   clientQuantity: 4
-                  redirectUrl: "https://calculaconta.com/table/215e2053-b371-4d57-92bc-2f5e8214debf"
+                  redirectUrl: "https://rachamesa.com/table/215e2053-b371-4d57-92bc-2f5e8214debf"
               update:
                 summary: Update table
                 value:
@@ -865,7 +865,7 @@ components:
           format: uri
           description: URL used to access the table.
           examples:
-            - "https://calculaconta.com/table/215e2053-b371-4d57-92bc-2f5e8214debf"
+            - "https://rachamesa.com/table/215e2053-b371-4d57-92bc-2f5e8214debf"
 
 
     OrderRequestDTO:

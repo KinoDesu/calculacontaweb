@@ -2,18 +2,18 @@ spring:
   main:
     banner-mode: 'console'
   application:
-    name: calculaconta
+    name: rachamesa-api
   jpa:
     hibernate:
       ddl-auto: ${DATABASE_DDL_AUTO:update}
     show-sql: false
   datasource:
-    url: ${DATABASE_URL:jdbc:mysql://localhost:3306/calculaconta}
+    url: ${DATABASE_URL:jdbc:mysql://localhost:3306/rachamesa}
     username: ${DATABASE_USER:root}
     password: ${DATABASE_PASSWORD:}
     driver-class-name: ${DATABASE_DRIVER:com.mysql.cj.jdbc.Driver}
     prefix:
-      jdbc-url: ${DATABASE_URL:jdbc:mysql://localhost:3306/calculaconta}
+      jdbc-url: ${DATABASE_URL:jdbc:mysql://localhost:3306/rachamesa}
   thymeleaf:
     prefix: classpath:/templates/
     suffix: .html
