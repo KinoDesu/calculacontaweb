@@ -12,5 +12,8 @@ public interface TableOutputPort {
 
     Table getTableById(UUID tableId);
 
+    /** Igual a getTableById, travando a mesa até o fim da transação. */
+    Table getTableByIdForUpdate(UUID tableId);
+
     Table getTableByCode(String tableCode);
 }

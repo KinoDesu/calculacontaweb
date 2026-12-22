@@ -59,7 +59,8 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
   cleanup:
-    # Apaga mesas antigas (e seus pedidos/clientes). Desligado por padrão.
-    enabled: ${CLEANUP_ENABLED:false}
+    # Apaga mesas paradas (e seus pedidos, clientes e chaves).
+    enabled: ${CLEANUP_ENABLED:true}
+    idle-hours: ${CLEANUP_IDLE_HOURS:24}
     retention-hours: ${CLEANUP_RETENTION_HOURS:72}
-    cron: "${CLEANUP_CRON:0 0 4 * * *}"
+    cron: "${CLEANUP_CRON:0 0 * * * *}"

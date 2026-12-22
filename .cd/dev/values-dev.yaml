@@ -21,7 +21,9 @@ environment:
     value: "200"
   - name: CLEANUP_ENABLED
     value: "true"
+  - name: CLEANUP_IDLE_HOURS
+    value: "24"
   - name: CLEANUP_RETENTION_HOURS
     value: "72"
   - name: CLEANUP_CRON
-    value: "0 0 4 * * *"
+    value: "0 0 * * * *"

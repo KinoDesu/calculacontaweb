@@ -6,6 +6,7 @@ import dev.kinodesu.rachamesa.domain.exception.InvalidValueException;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -20,6 +21,7 @@ class TableAndClientServiceImplTest {
         TableRequestDTO table = new TableRequestDTO();
         table.setTableName("Mesa 1");
         table.setClientQuantity(4);
+        table.setClientNames(List.of("Ana", "Bia", "Caio", "Duda"));
         table.setRedirectUrl(URI.create("exp://host:8081/--/"));
         return table;
     }
@@ -59,6 +61,22 @@ class TableAndClientServiceImplTest {
         TableRequestDTO many = newTable();
         many.setClientQuantity(TableServiceImpl.MAX_CLIENT_QUANTITY + 1);
         assertThrows(InvalidValueException.class, () -> tableService.validateTable(many));
+    }
+
+    @Test
+    void newTableRequiresEveryName() {
+        TableRequestDTO table = newTable();
+        table.setClientNames(List.of("Ana"));
+
+        assertThrows(InvalidValueException.class, () -> tableService.validateTable(table));
+    }
+
+    @Test
+    void increasingQuantityRequiresTheMissingNames() {
+        assertDoesNotThrow(() -> tableService.validateNewClients(2, 3, 2, List.of("Caio")));
+        assertDoesNotThrow(() -> tableService.validateNewClients(3, 3, 2, List.of()));
+        assertThrows(InvalidValueException.class, () -> tableService.validateNewClients(2, 3, 2, List.of()));
+        assertThrows(InvalidValueException.class, () -> tableService.validateNewClients(3, 2, 3, List.of()));
     }
 
     @Test

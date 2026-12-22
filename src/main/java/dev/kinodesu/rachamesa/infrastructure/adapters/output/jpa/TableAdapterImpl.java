@@ -29,7 +29,7 @@ public class TableAdapterImpl implements TableOutputPort {
 
     // Sem 0/O, 1/I/L: o código é digitado à mão a partir do QR/tela de convite.
     private static final String CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    private static final int CODE_LENGTH = 5;
+    private static final int CODE_LENGTH = 6;
     private static final int CODE_MAX_ATTEMPTS = 20;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -73,6 +73,11 @@ public class TableAdapterImpl implements TableOutputPort {
     @Override
     public Table getTableById(UUID tableId) {
         return tableDataMapper.toEntity(tableRepository.findById(tableId).orElseThrow(() -> new EntityNotFoundException(String.format("Mesa %s não encontrada", tableId))));
+    }
+
+    @Override
+    public Table getTableByIdForUpdate(UUID tableId) {
+        return tableDataMapper.toEntity(tableRepository.findByIdForUpdate(tableId).orElseThrow(() -> new EntityNotFoundException(String.format("Mesa %s não encontrada", tableId))));
     }
 
     @Override

@@ -36,7 +36,8 @@ paths:
                 summary: Create table
                 value:
                   tableName: "Table 01"
-                  clientQuantity: 4
+                  clientQuantity: 2
+                  clientNames: ["Leonardo", "Maria"]
                   redirectUrl: "https://rachamesa.com/table/215e2053-b371-4d57-92bc-2f5e8214debf"
               update:
                 summary: Update table
@@ -154,6 +155,31 @@ paths:
           $ref: "#/components/responses/ServiceUnavailable"
         "504":
           $ref: "#/components/responses/GatewayTimeout"
+
+  /table/code/{tableCode}/key:
+    post:
+      tags:
+        - table
+      operationId: createTableKey
+      description: >-
+        Issues an access key for this device. The table code is the invitation. Send the key
+        in the X-Table-Key header on every other request for this table.
+      parameters:
+        - $ref: "#/components/parameters/tableCode"
+
+      responses:
+        "201":
+          description: Key issued. The response includes tableKey.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableResponseDTO"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 
   /table/{tableId}/qrCode:
     get:
@@ -860,6 +886,14 @@ components:
           examples:
             - 4
 
+        clientNames:
+          type: array
+          description: >-
+            On creation, one name per person, the creator first. On update, the names of the
+            people still missing to reach clientQuantity.
+          items:
+            type: string
+
         redirectUrl:
           type: string
           format: uri
@@ -973,6 +1007,15 @@ components:
           description: Maximum number of clients allowed at the table.
           examples:
             - 4
+
+        tableKey:
+          type: string
+          description: Device access key. Only returned on creation and when a key is issued.
+
+        creatorClientId:
+          type: string
+          format: uuid
+          description: Client created for the first name. Only returned on creation.
 
       required:
         - tableId

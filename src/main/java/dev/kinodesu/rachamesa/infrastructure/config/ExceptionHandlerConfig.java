@@ -3,6 +3,7 @@ package dev.kinodesu.rachamesa.infrastructure.config;
 import dev.kinodesu.rachamesa.domain.entity.Error;
 import dev.kinodesu.rachamesa.domain.entity.Errors;
 import dev.kinodesu.rachamesa.domain.exception.InvalidValueException;
+import dev.kinodesu.rachamesa.domain.exception.UnauthorizedException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -38,6 +39,11 @@ public class ExceptionHandlerConfig extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidValueException.class)
     public ResponseEntity<Errors> handlerInvalidValueException(InvalidValueException ex) {
         return build(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", ex.getMessage(), Error.LevelEnum.WARNING);
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<Errors> handlerUnauthorizedException(UnauthorizedException ex) {
+        return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", ex.getMessage(), Error.LevelEnum.WARNING);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

@@ -16,4 +16,6 @@ public interface TableUseCase {
     TableQrCodeResponseDTO getTableQrCode(UUID tableId);
 
     TableResponseDTO getTableByCode(String tableCode);
+
+    TableResponseDTO createTableKey(String tableCode);
 }
