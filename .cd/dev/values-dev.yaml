@@ -1,6 +1,6 @@
 environment:
   - name: DATABASE_URL
-    value: "jdbc:postgresql://db.ocfmwaekvfjwzyuorutr.supabase.co:5432/postgres"
+    value: "jdbc:postgresql://aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
   - name: DATABASE_DRIVER
     value: "org.postgresql.Driver"
   - name: DATABASE_DDL_AUTO
@@ -21,7 +21,11 @@ environment:
     value: "200"
   - name: CLEANUP_ENABLED
     value: "true"
+  - name: CLEANUP_IDLE_HOURS
+    value: "24"
   - name: CLEANUP_RETENTION_HOURS
     value: "72"
   - name: CLEANUP_CRON
-    value: "0 0 4 * * *"
+    value: "0 0 * * * *"
+  - name: APP_PUBLIC_URL
+    value: "https://rachamesa-vercel.vercel.app/"

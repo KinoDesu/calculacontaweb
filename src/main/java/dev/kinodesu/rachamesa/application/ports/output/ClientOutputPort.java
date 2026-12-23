@@ -11,4 +11,6 @@ public interface ClientOutputPort {
     Client createOrUpdateTableClient(Client client);
 
     List<Client> findAllClientsByTableId(UUID tableId);
+
+    void deleteClient(UUID clientId);
 }

@@ -25,6 +25,9 @@ public interface OrderRepository extends JpaRepository<OrderData, UUID> {
             """)
     List<OrderData> findAllByTableId(UUID tableId);
 
+    @Query("SELECT o.tableData.tableId FROM order o WHERE o.orderId = :orderId")
+    UUID findTableIdByOrderId(UUID orderId);
+
     @Modifying
     @Query("DELETE FROM order o WHERE o.tableData.tableId = :tableId")
     void deleteAllByTableId(UUID tableId);

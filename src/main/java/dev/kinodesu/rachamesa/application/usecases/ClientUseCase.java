@@ -14,4 +14,7 @@ public interface ClientUseCase {
     List<ClientResponseDTO> getAllClientsByTableId(UUID tableId);
 
     void updatePushToken(UUID clientId, String pushToken);
+
+    /** Apaga o cliente e seus dados pessoais (nome, token de push, vínculos de pedidos). */
+    void deleteClient(UUID clientId);
 }

@@ -6,12 +6,15 @@ import dev.kinodesu.rachamesa.domain.model.Client;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.data.ClientData;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.data.TableData;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.mapper.ClientDataMapper;
+import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.ClientOrderRepository;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.ClientRepository;
+import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.PushTokenRepository;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.TableRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +25,8 @@ import java.util.UUID;
 public class ClientAdapterImpl implements ClientOutputPort {
 
     private final ClientRepository clientRepository;
+    private final ClientOrderRepository clientOrderRepository;
+    private final PushTokenRepository pushTokenRepository;
     private final TableRepository tableRepository;
     private final ClientDataMapper clientDataMapper;
 
@@ -64,5 +69,18 @@ public class ClientAdapterImpl implements ClientOutputPort {
     @Override
     public List<Client> findAllClientsByTableId(UUID tableId) {
         return clientDataMapper.toEntity(clientRepository.findAllByTableId(tableId));
+    }
+
+    @Override
+    @Transactional
+    public void deleteClient(UUID clientId) {
+        // 404 se o cliente não existe; os vínculos saem antes por causa das FKs.
+        if (!clientRepository.existsById(clientId)) {
+            throw new EntityNotFoundException(String.format("Cliente %s não encontrado", clientId));
+        }
+
+        clientOrderRepository.deleteAllByClientId(clientId);
+        pushTokenRepository.deleteAllByClientId(clientId);
+        clientRepository.deleteById(clientId);
     }
 }

@@ -5,6 +5,7 @@ import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.Clie
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.OrderRepository;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.PushTokenRepository;
 import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.TableRepository;
+import dev.kinodesu.rachamesa.infrastructure.adapters.output.jpa.repository.TableKeyRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,11 +19,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Apaga mesas antigas com tudo o que pertence a elas (vínculos, pedidos, clientes, mesa),
+ * Apaga mesas paradas com tudo o que pertence a elas (vínculos, pedidos, clientes, mesa),
  * nessa ordem, por causa das chaves estrangeiras. Cada mesa é apagada em sua própria transação.
  *
- * <p>Desligado por padrão: ative com {@code CLEANUP_ENABLED=true}. A idade é contada a partir da
- * criação da mesa ({@code CLEANUP_RETENTION_HOURS}, padrão 72).</p>
+ * <p>Ligado por padrão ({@code CLEANUP_ENABLED=false} desliga). Conta o tempo desde a última
+ * atividade: {@code CLEANUP_IDLE_HOURS} (padrão 24) para mesa sem pedidos e
+ * {@code CLEANUP_RETENTION_HOURS} (padrão 72) para mesa com pedidos.</p>
  */
 @Slf4j
 @Component
@@ -35,15 +37,20 @@ public class ExpiredTableCleanupJob {
     private final ClientOrderRepository clientOrderRepository;
     private final ClientRepository clientRepository;
     private final PushTokenRepository pushTokenRepository;
+    private final TableKeyRepository tableKeyRepository;
     private final TransactionTemplate transactionTemplate;
+
+    @Value("${app.cleanup.idle-hours:24}")
+    private long idleHours;
 
     @Value("${app.cleanup.retention-hours:72}")
     private long retentionHours;
 
-    @Scheduled(cron = "${app.cleanup.cron:0 0 4 * * *}")
+    @Scheduled(cron = "${app.cleanup.cron:0 0 * * * *}")
     public void cleanExpiredTables() {
-        LocalDateTime expirationDate = LocalDateTime.now().minusHours(retentionHours);
-        List<UUID> tableIds = tableRepository.findIdsCreatedBefore(expirationDate);
+        LocalDateTime now = LocalDateTime.now();
+        List<UUID> tableIds = tableRepository.findIdsInactiveSince(
+                now.minusHours(idleHours), now.minusHours(retentionHours));
 
         int removed = 0;
 
@@ -53,6 +60,7 @@ public class ExpiredTableCleanupJob {
                     clientOrderRepository.deleteAllByTableId(tableId);
                     orderRepository.deleteAllByTableId(tableId);
                     pushTokenRepository.deleteAllByTableId(tableId);
+                    tableKeyRepository.deleteAllByTableId(tableId);
                     clientRepository.deleteAllByTableId(tableId);
                     tableRepository.deleteById(tableId);
                 });
@@ -62,7 +70,6 @@ public class ExpiredTableCleanupJob {
             }
         }
 
-        log.info("Limpeza de mesas expiradas: {} de {} removidas (criadas antes de {})",
-                removed, tableIds.size(), expirationDate);
+        log.info("Limpeza de mesas expiradas: {} de {} removidas", removed, tableIds.size());
     }
 }

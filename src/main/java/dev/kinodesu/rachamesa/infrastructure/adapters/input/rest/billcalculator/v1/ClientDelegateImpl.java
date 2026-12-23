@@ -38,4 +38,12 @@ public class ClientDelegateImpl implements ClientApiDelegate {
             return ResponseEntity.noContent().build();
         }, executor);
     }
+
+    @Override
+    public CompletableFuture<ResponseEntity<Void>> deleteClient(UUID clientId) {
+        return CompletableFuture.supplyAsync(() -> {
+            clientUseCase.deleteClient(clientId);
+            return ResponseEntity.noContent().build();
+        }, executor);
+    }
 }

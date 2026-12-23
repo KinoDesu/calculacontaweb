@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.JdbcTypeCode;
 
 import java.sql.Types;
@@ -38,11 +39,15 @@ public class TableData extends AuditBaseData {
     @Column(name = "table_code", nullable = false, unique = true)
     private String code;
 
-    @Column(name = "table_qrcode", unique = true, nullable = false, columnDefinition = "LONGBLOB")
+    @Column(name = "table_qrcode", nullable = false, columnDefinition = "LONGBLOB")
     private byte[] qrCode;
 
     @Column(name = "table_client_qtd", nullable = false)
     private int clientQuantity;
+
+    @ColumnDefault("0")
+    @Column(name = "table_service_percent", nullable = false)
+    private int servicePercent;
 
     @OneToMany(mappedBy = "tableData")
     private List<ClientData> userDataList;

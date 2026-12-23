@@ -17,8 +17,6 @@ spring:
   thymeleaf:
     prefix: classpath:/templates/
     suffix: .html
-  mvc:
-    throw-exception-if-no-handler-found: true
   web:
     resources:
       add-mappings: true
@@ -58,8 +56,25 @@ app:
     queue-capacity: ${ASYNC_POOL_QUEUE_CAPACITY:200}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+  # Endereço público do site: base do link/QR de convite (/table/<CODIGO>).
+  public-url: ${APP_PUBLIC_URL:}
   cleanup:
-    # Apaga mesas antigas (e seus pedidos/clientes). Desligado por padrão.
-    enabled: ${CLEANUP_ENABLED:false}
+    # Apaga mesas paradas (e seus pedidos, clientes e chaves).
+    enabled: ${CLEANUP_ENABLED:true}
+    idle-hours: ${CLEANUP_IDLE_HOURS:24}
     retention-hours: ${CLEANUP_RETENTION_HOURS:72}
-    cron: "${CLEANUP_CRON:0 0 4 * * *}"
+    cron: "${CLEANUP_CRON:0 0 * * * *}"
+  ratelimit:
+    # Balde por chave de aparelho: 2 req/s em média, rajada de 10.
+    requests-per-second: ${RATE_LIMIT_PER_SECOND:2}
+    burst: ${RATE_LIMIT_BURST:10}
+    # Busca de chave por código de mesa: mais rígida, por IP.
+    key-search-per-minute: ${KEY_SEARCH_PER_MINUTE:10}
+    key-search-burst: ${KEY_SEARCH_BURST:10}
+  push:
+    enabled: ${PUSH_ENABLED:true}
+    connect-timeout-ms: ${PUSH_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${PUSH_READ_TIMEOUT_MS:10000}
+    pool-core-size: ${PUSH_POOL_CORE_SIZE:1}
+    pool-max-size: ${PUSH_POOL_MAX_SIZE:2}
+    queue-capacity: ${PUSH_QUEUE_CAPACITY:100}

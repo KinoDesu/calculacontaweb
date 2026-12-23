@@ -44,5 +44,6 @@ public interface TableDataMapper {
     @Mapping(target = "qrCode", ignore = true)
     @Mapping(target = "userDataList", ignore = true)
     @Mapping(target = "orderDataList", ignore = true)
+    @Mapping(target = "servicePercent", ignore = true)
     void updateDate(Table table, @MappingTarget TableData existingTable);
 }
