@@ -39,7 +39,7 @@ public class TableData extends AuditBaseData {
     @Column(name = "table_code", nullable = false, unique = true)
     private String code;
 
-    @Column(name = "table_qrcode", unique = true, nullable = false, columnDefinition = "LONGBLOB")
+    @Column(name = "table_qrcode", nullable = false, columnDefinition = "LONGBLOB")
     private byte[] qrCode;
 
     @Column(name = "table_client_qtd", nullable = false)
