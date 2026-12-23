@@ -11,6 +11,7 @@ import dev.kinodesu.rachamesa.domain.entity.OrderResponseDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableQrCodeResponseDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableRequestDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableResponseDTO;
+import dev.kinodesu.rachamesa.domain.entity.TableStateResponseDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableServiceRequestDTO;
 import lombok.extern.slf4j.Slf4j;
 import dev.kinodesu.rachamesa.domain.exception.UnauthorizedException;
@@ -150,6 +151,19 @@ public class TableDelegateImpl implements TableApiDelegate {
     @Override
     public CompletableFuture<ResponseEntity<TableResponseDTO>> getTableByCode(String tableCode) {
         return CompletableFuture.supplyAsync(() -> ResponseEntity.ok(tableUseCase.getTableByCode(tableCode)), executor);
+    }
+
+    @Override
+    public CompletableFuture<ResponseEntity<TableStateResponseDTO>> getTableStateByCode(String tableCode) {
+        return CompletableFuture.supplyAsync(() -> {
+            TableResponseDTO table = tableUseCase.getTableByCode(tableCode);
+            UUID tableId = table.getTableId();
+
+            return ResponseEntity.ok(new TableStateResponseDTO()
+                    .table(table)
+                    .clients(clientUseCase.getAllClientsByTableId(tableId))
+                    .orders(orderUseCase.getAllOrdersByTableId(tableId)));
+        }, executor);
     }
 
     private static void requireOwnTableOnUpdate(TableRequestDTO request) {

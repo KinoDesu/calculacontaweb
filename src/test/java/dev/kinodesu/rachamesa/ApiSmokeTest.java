@@ -61,6 +61,8 @@ class ApiSmokeTest {
 
         expect(200, "GET", "/table/" + tableId, key, null);
         expect(200, "GET", "/table/code/" + code, key, null);
+        String state = expect(200, "GET", "/table/code/" + code + "/state", key, null);
+        assertTrue(state.contains("\"table\"") && state.contains("\"clients\"") && state.contains("\"orders\""), state);
         expect(200, "GET", "/table/" + tableId + "/qrCode", key, null);
         assertTrue(expect(200, "GET", "/table/" + tableId + "/clients", key, null).contains("Bia"));
         expect(200, "GET", "/client/" + clientId, key, null);
