@@ -626,6 +626,27 @@ paths:
           $ref: "#/components/responses/GatewayTimeout"
 
 
+    delete:
+      tags:
+        - client
+      operationId: deleteClient
+      description: Deletes a client and its personal data (name, push token and order shares).
+      parameters:
+        - $ref: "#/components/parameters/ClientId"
+
+      responses:
+        "204":
+          $ref: "#/components/responses/NoContent"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
+
+
   /client/{clientId}/push-token:
     put:
       tags:

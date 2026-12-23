@@ -22,4 +22,8 @@ public interface PushTokenRepository extends JpaRepository<PushTokenData, UUID> 
     @Modifying
     @Query("DELETE FROM clientPushToken p WHERE p.pushToken IN :tokens")
     void deleteAllByPushTokenIn(List<String> tokens);
+
+    @Modifying
+    @Query("DELETE FROM clientPushToken p WHERE p.clientId = :clientId")
+    void deleteAllByClientId(UUID clientId);
 }

@@ -12,10 +12,16 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
 public class ClientInputPort implements ClientUseCase {
+
+    // Só tokens do serviço de push do Expo: impede cadastrar texto arbitrário
+    // (ou token de outro projeto) que derrubaria os envios da mesa.
+    private static final Pattern EXPO_PUSH_TOKEN =
+            Pattern.compile("^(ExponentPushToken|ExpoPushToken)\\[[A-Za-z0-9_-]{10,190}\\]$");
 
     private final ClientOutputPort clientOutputPort;
     private final ClientMapper clientMapper;
@@ -40,11 +46,18 @@ public class ClientInputPort implements ClientUseCase {
 
     @Override
     public void updatePushToken(UUID clientId, String pushToken) {
-        if (pushToken == null || pushToken.isBlank() || pushToken.length() > 200) {
+        if (pushToken == null || !EXPO_PUSH_TOKEN.matcher(pushToken.trim()).matches()) {
             throw new dev.kinodesu.rachamesa.domain.exception.InvalidValueException("Token de notificação inválido");
         }
-        // Garante que o cliente existe (404 caso contrário).
+        // Garante que o cliente existe (404 caso contrário) e pertence à mesa
+        // da chave usada (conferido no interceptor).
         clientOutputPort.findClientById(clientId);
         pushNotificationOutputPort.saveToken(clientId, pushToken.trim());
+    }
+
+    @Override
+    public void deleteClient(UUID clientId) {
+        // Apaga vínculos de pedidos e o token de push junto com o cliente.
+        clientOutputPort.deleteClient(clientId);
     }
 }

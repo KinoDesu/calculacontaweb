@@ -26,4 +26,11 @@ public interface ClientOrderRepository extends JpaRepository<ClientOrderData, Or
                 WHERE c.orderData.orderId = :orderId
             """)
     void deleteAllByOrderId(UUID orderId);
+
+    @Modifying
+    @Query("""
+                DELETE FROM orderClient c
+                WHERE c.orderClientId.clientId = :clientId
+            """)
+    void deleteAllByClientId(UUID clientId);
 }

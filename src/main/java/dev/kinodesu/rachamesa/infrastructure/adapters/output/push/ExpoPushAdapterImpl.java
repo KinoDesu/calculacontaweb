@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
@@ -45,15 +46,23 @@ public class ExpoPushAdapterImpl implements PushNotificationOutputPort {
     public ExpoPushAdapterImpl(PushTokenRepository pushTokenRepository,
                                TableRepository tableRepository,
                                ClientRepository clientRepository,
-                               @Qualifier(AsyncConfig.API_EXECUTOR) Executor executor,
+                               @Qualifier(AsyncConfig.PUSH_EXECUTOR) Executor executor,
                                @Value("${app.push.enabled:true}") boolean enabled,
-                               @Value("${app.push.url:https://exp.host/--/api/v2/push/send}") String url) {
+                               @Value("${app.push.url:https://exp.host/--/api/v2/push/send}") String url,
+                               @Value("${app.push.connect-timeout-ms:3000}") int connectTimeoutMs,
+                               @Value("${app.push.read-timeout-ms:10000}") int readTimeoutMs) {
         this.pushTokenRepository = pushTokenRepository;
         this.tableRepository = tableRepository;
         this.clientRepository = clientRepository;
         this.executor = executor;
         this.enabled = enabled;
-        this.restClient = RestClient.builder().baseUrl(url).build();
+
+        // Timeouts explícitos: uma chamada travada ao Expo não pode segurar
+        // a thread de push por tempo indeterminado.
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(connectTimeoutMs);
+        requestFactory.setReadTimeout(readTimeoutMs);
+        this.restClient = RestClient.builder().baseUrl(url).requestFactory(requestFactory).build();
     }
 
     @Override

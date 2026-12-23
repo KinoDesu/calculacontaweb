@@ -29,7 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "app.cleanup.enabled=true",
         "app.cleanup.idle-hours=0",
         "app.cleanup.retention-hours=0",
-        "app.cleanup.cron=-"
+        "app.cleanup.cron=-",
+        // O teste dispara dezenas de requisições seguidas: limite alto para não interferir.
+        "app.ratelimit.requests-per-second=10000",
+        "app.ratelimit.burst=100000",
+        "app.ratelimit.key-search-per-minute=100000",
+        "app.ratelimit.key-search-burst=100000"
 })
 class ApiSmokeTest {
 
@@ -60,7 +65,7 @@ class ApiSmokeTest {
         assertTrue(expect(200, "GET", "/table/" + tableId + "/clients", key, null).contains("Bia"));
         expect(200, "GET", "/client/" + clientId, key, null);
         expect(204, "PUT", "/client/" + clientId + "/push-token", key,
-                "{\"pushToken\":\"ExponentPushToken[teste]\"}");
+                "{\"pushToken\":\"ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\"}");
 
         assertTrue(expect(200, "PUT", "/table/" + tableId + "/service", key, "{\"servicePercent\":10}")
                 .contains("\"servicePercent\":10"));
@@ -93,6 +98,10 @@ class ApiSmokeTest {
         expect(404, "GET", "/rota-que-nao-existe", key, null);
         expect(200, "GET", "/actuator/health/readiness", null, null);
         expect(200, "GET", "/v3/api-docs", null, null);
+
+        // Exclusão de dados: some o cliente e seus vínculos.
+        expect(204, "DELETE", "/client/" + clientId, key, null);
+        expect(404, "GET", "/client/" + clientId, key, null);
 
         cleanupJob.cleanExpiredTables();
         expect(401, "GET", "/table/" + tableId, key, null);
