@@ -1,6 +1,5 @@
 package dev.kinodesu.rachamesa.infrastructure.adapters.output.push;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.kinodesu.rachamesa.application.ports.output.PushNotificationOutputPort;
 import dev.kinodesu.rachamesa.domain.model.ClientOrder;
 import dev.kinodesu.rachamesa.domain.model.Order;
@@ -19,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -139,8 +139,8 @@ public class ExpoPushAdapterImpl implements PushNotificationOutputPort {
         List<String> invalid = new ArrayList<>();
         for (int i = 0; i < data.size() && i < batch.size(); i++) {
             JsonNode item = data.get(i);
-            if ("error".equals(item.path("status").asText())
-                    && "DeviceNotRegistered".equals(item.path("details").path("error").asText())) {
+            if ("error".equals(item.path("status").asString(""))
+                    && "DeviceNotRegistered".equals(item.path("details").path("error").asString(""))) {
                 invalid.add(String.valueOf(batch.get(i).get("to")));
             }
         }
