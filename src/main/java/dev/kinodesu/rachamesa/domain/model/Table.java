@@ -19,4 +19,5 @@ public class Table {
     private String code;
     private byte[] qrCode;
     private int clientQuantity;
+    private int servicePercent;
 }

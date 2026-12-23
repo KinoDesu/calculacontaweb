@@ -18,4 +18,6 @@ public interface TableUseCase {
     TableResponseDTO getTableByCode(String tableCode);
 
     TableResponseDTO createTableKey(String tableCode);
+
+    TableResponseDTO updateServicePercent(UUID tableId, Integer servicePercent);
 }

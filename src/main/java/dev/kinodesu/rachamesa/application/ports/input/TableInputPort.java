@@ -87,6 +87,12 @@ public class TableInputPort implements TableUseCase {
     }
 
     @Override
+    public TableResponseDTO updateServicePercent(UUID tableId, Integer servicePercent) {
+        tableService.validateServicePercent(servicePercent);
+        return tableMapper.toResponse(tableOutputPort.updateServicePercent(tableId, servicePercent));
+    }
+
+    @Override
     public TableResponseDTO getTableById(UUID tableId) {
         return tableMapper.toResponse(tableOutputPort.getTableById(tableId));
     }

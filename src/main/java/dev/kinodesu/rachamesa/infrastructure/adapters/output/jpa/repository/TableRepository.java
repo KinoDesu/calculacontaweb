@@ -40,6 +40,10 @@ public interface TableRepository extends JpaRepository<TableData, UUID> {
             """)
     List<UUID> findIdsInactiveSince(LocalDateTime idleLimit, LocalDateTime ordersLimit);
 
+    @Modifying
+    @Query("UPDATE table t SET t.servicePercent = :servicePercent WHERE t.tableId = :tableId")
+    int updateServicePercent(UUID tableId, int servicePercent);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM table t WHERE t.tableId = :tableId")
     Optional<TableData> findByIdForUpdate(UUID tableId);

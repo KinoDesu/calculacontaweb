@@ -21,5 +21,6 @@ public interface TableMapper {
     @Mapping(target = "code", ignore = true)
     @Mapping(target = "clientQuantity", source = "clientQuantity")
     @Mapping(target = "qrCode", ignore = true)
+    @Mapping(target = "servicePercent", ignore = true)
     Table toEntity(TableRequestDTO tableResponseDTO);
 }

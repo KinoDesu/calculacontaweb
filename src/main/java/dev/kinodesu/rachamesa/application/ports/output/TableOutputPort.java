@@ -16,4 +16,6 @@ public interface TableOutputPort {
     Table getTableByIdForUpdate(UUID tableId);
 
     Table getTableByCode(String tableCode);
+
+    Table updateServicePercent(UUID tableId, int servicePercent);
 }

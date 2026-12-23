@@ -78,6 +78,13 @@ public class TableServiceImpl implements TableService {
     }
 
     @Override
+    public void validateServicePercent(Integer servicePercent) {
+        if (servicePercent == null || servicePercent < 0 || servicePercent > 100) {
+            throw new InvalidValueException("O serviço deve ficar entre 0 e 100%");
+        }
+    }
+
+    @Override
     public void validateTableCode(String tableCode) {
         if (tableCode == null || tableCode.isBlank() || tableCode.trim().length() > MAX_TABLE_CODE_LENGTH) {
             throw new InvalidValueException("Código de mesa inválido");

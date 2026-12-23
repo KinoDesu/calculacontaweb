@@ -80,6 +80,15 @@ class TableAndClientServiceImplTest {
     }
 
     @Test
+    void servicePercentMustBeBetweenZeroAndOneHundred() {
+        assertDoesNotThrow(() -> tableService.validateServicePercent(0));
+        assertDoesNotThrow(() -> tableService.validateServicePercent(100));
+        assertThrows(InvalidValueException.class, () -> tableService.validateServicePercent(-1));
+        assertThrows(InvalidValueException.class, () -> tableService.validateServicePercent(101));
+        assertThrows(InvalidValueException.class, () -> tableService.validateServicePercent(null));
+    }
+
+    @Test
     void rejectsBlankTableCode() {
         assertThrows(InvalidValueException.class, () -> tableService.validateTableCode(" "));
         assertThrows(InvalidValueException.class, () -> tableService.validateTableCode(null));

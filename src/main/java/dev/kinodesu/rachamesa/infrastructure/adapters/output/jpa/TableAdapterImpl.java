@@ -71,6 +71,17 @@ public class TableAdapterImpl implements TableOutputPort {
     }
 
     @Override
+    @Transactional
+    public Table updateServicePercent(UUID tableId, int servicePercent) {
+        // Atualiza só a coluna, para não sobrescrever uma edição simultânea de nome ou quantidade.
+        if (tableRepository.updateServicePercent(tableId, servicePercent) == 0) {
+            throw new EntityNotFoundException(String.format("Mesa %s não encontrada", tableId));
+        }
+
+        return getTableById(tableId);
+    }
+
+    @Override
     public Table getTableById(UUID tableId) {
         return tableDataMapper.toEntity(tableRepository.findById(tableId).orElseThrow(() -> new EntityNotFoundException(String.format("Mesa %s não encontrada", tableId))));
     }

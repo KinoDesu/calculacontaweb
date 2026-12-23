@@ -11,6 +11,7 @@ import dev.kinodesu.rachamesa.domain.entity.OrderResponseDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableQrCodeResponseDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableRequestDTO;
 import dev.kinodesu.rachamesa.domain.entity.TableResponseDTO;
+import dev.kinodesu.rachamesa.domain.entity.TableServiceRequestDTO;
 import lombok.extern.slf4j.Slf4j;
 import dev.kinodesu.rachamesa.domain.exception.UnauthorizedException;
 import dev.kinodesu.rachamesa.infrastructure.config.TableKeyInterceptor;
@@ -117,6 +118,13 @@ public class TableDelegateImpl implements TableApiDelegate {
     public CompletableFuture<ResponseEntity<TableResponseDTO>> createTableKey(String tableCode) {
         return CompletableFuture.supplyAsync(() ->
                 ResponseEntity.status(HttpStatus.CREATED).body(tableUseCase.createTableKey(tableCode)), executor);
+    }
+
+    @Override
+    public CompletableFuture<ResponseEntity<TableResponseDTO>> updateTableService(
+            UUID tableId, TableServiceRequestDTO tableServiceRequestDTO) {
+        return CompletableFuture.supplyAsync(() -> ResponseEntity.ok(
+                tableUseCase.updateServicePercent(tableId, tableServiceRequestDTO.getServicePercent())), executor);
     }
 
     @Override

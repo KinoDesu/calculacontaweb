@@ -181,6 +181,38 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
 
+  /table/{tableId}/service:
+    put:
+      tags:
+        - table
+      operationId: updateTableService
+      description: Sets the service percentage of the table, shared by everyone on it.
+      parameters:
+        - $ref: "#/components/parameters/TableId"
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TableServiceRequestDTO"
+
+      responses:
+        "200":
+          description: Service updated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableResponseDTO"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
   /table/{tableId}/qrCode:
     get:
       tags:
@@ -861,6 +893,18 @@ components:
         - description
 
 
+    TableServiceRequestDTO:
+      type: object
+      required:
+        - servicePercent
+      properties:
+        servicePercent:
+          type: integer
+          format: int32
+          description: Service percentage, from 0 to 100.
+          examples:
+            - 10
+
     TableRequestDTO:
       type: object
       description: Data required to create or update a table.
@@ -1007,6 +1051,13 @@ components:
           description: Maximum number of clients allowed at the table.
           examples:
             - 4
+
+        servicePercent:
+          type: integer
+          format: int32
+          description: Service percentage of the table.
+          examples:
+            - 10
 
         tableKey:
           type: string
